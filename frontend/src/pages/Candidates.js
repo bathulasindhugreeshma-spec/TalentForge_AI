@@ -43,6 +43,8 @@ const Candidates = () => {
   const [showScoreDialog, setShowScoreDialog] = useState(false);
   const [scoring, setScoring] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
+  const [showRejectDialog, setShowRejectDialog] = useState(false);
+  const [candidateToReject, setCandidateToReject] = useState(null);
 
   useEffect(() => {
     fetchData();
@@ -63,12 +65,20 @@ const Candidates = () => {
     }
   };
 
-  const handleRejectCandidate = async (candidateId, e) => {
+  const handleRejectClick = (candidate, e) => {
     e.stopPropagation();
-    if (!window.confirm('Are you sure you want to reject this candidate?')) return;
+    setCandidateToReject(candidate);
+    setShowRejectDialog(true);
+  };
+
+  const handleRejectConfirm = async () => {
+    if (!candidateToReject) return;
+    
     try {
-      await candidatesAPI.updateStatus(candidateId, 'Rejected');
+      await candidatesAPI.updateStatus(candidateToReject.candidate_id, 'Rejected');
       toast.success('Candidate rejected');
+      setShowRejectDialog(false);
+      setCandidateToReject(null);
       fetchData();
     } catch (error) {
       toast.error('Failed to reject candidate');
@@ -246,7 +256,7 @@ const Candidates = () => {
                         <Button
                           size="sm"
                           variant="destructive"
-                          onClick={(e) => handleRejectCandidate(candidate.candidate_id, e)}
+                          onClick={(e) => handleRejectClick(candidate, e)}
                           data-testid={`reject-candidate-${candidate.candidate_id}`}
                         >
                           Reject
@@ -298,6 +308,29 @@ const Candidates = () => {
                   'Start Complete AI Analysis'
                 )}
               </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={showRejectDialog} onOpenChange={setShowRejectDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Reject Candidate</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              {candidateToReject && (
+                <p className="text-sm text-muted-foreground">
+                  Are you sure you want to reject <strong>{candidateToReject.name}</strong>? This action will update their status to "Rejected".
+                </p>
+              )}
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setShowRejectDialog(false)}>
+                  Cancel
+                </Button>
+                <Button variant="destructive" onClick={handleRejectConfirm}>
+                  Reject Candidate
+                </Button>
+              </div>
             </div>
           </DialogContent>
         </Dialog>

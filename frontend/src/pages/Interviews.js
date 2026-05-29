@@ -13,6 +13,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '../components/ui/dialog';
 import { toast } from 'sonner';
 
 const Interviews = () => {
@@ -21,6 +27,8 @@ const Interviews = () => {
   const [candidates, setCandidates] = useState({});
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');
+  const [showRejectDialog, setShowRejectDialog] = useState(false);
+  const [candidateToReject, setCandidateToReject] = useState(null);
 
   useEffect(() => {
     fetchInterviews();
@@ -64,11 +72,19 @@ const Interviews = () => {
     }
   };
 
-  const handleReject = async (candidateId) => {
-    if (!window.confirm('Are you sure you want to reject this candidate?')) return;
+  const handleRejectClick = (candidateId) => {
+    setCandidateToReject(candidateId);
+    setShowRejectDialog(true);
+  };
+
+  const handleRejectConfirm = async () => {
+    if (!candidateToReject) return;
+    
     try {
-      await candidatesAPI.updateStatus(candidateId, 'Rejected');
+      await candidatesAPI.updateStatus(candidateToReject, 'Rejected');
       toast.success('Candidate rejected - View in Rejected filter');
+      setShowRejectDialog(false);
+      setCandidateToReject(null);
       // Wait a bit for DB to update
       await new Promise(resolve => setTimeout(resolve, 500));
       await fetchInterviews();
@@ -193,7 +209,7 @@ const Interviews = () => {
                             <Button
                               size="sm"
                               variant="destructive"
-                              onClick={() => handleReject(interview.candidate_id)}
+                              onClick={() => handleRejectClick(interview.candidate_id)}
                               data-testid={`reject-candidate-${interview.candidate_id}`}
                             >
                               <UserX className="h-4 w-4 mr-1" />
@@ -210,6 +226,27 @@ const Interviews = () => {
           </div>
         )}
       </div>
+
+      <Dialog open={showRejectDialog} onOpenChange={setShowRejectDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reject Candidate</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Are you sure you want to reject this candidate? This action will update their status to "Rejected".
+            </p>
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" onClick={() => setShowRejectDialog(false)}>
+                Cancel
+              </Button>
+              <Button variant="destructive" onClick={handleRejectConfirm}>
+                Reject Candidate
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </MainLayout>
   );
 };
