@@ -28,6 +28,7 @@ const Interviews = () => {
 
   const fetchInterviews = async () => {
     try {
+      setLoading(true);
       const [interviewsRes, candidatesRes] = await Promise.all([
         interviewsAPI.getAll(),
         candidatesAPI.getAll()
@@ -42,6 +43,7 @@ const Interviews = () => {
       setCandidates(candidateMap);
     } catch (error) {
       console.error('Error fetching interviews:', error);
+      toast.error('Failed to load interviews');
     } finally {
       setLoading(false);
     }
@@ -50,10 +52,15 @@ const Interviews = () => {
   const handleSelect = async (candidateId) => {
     try {
       await candidatesAPI.updateStatus(candidateId, 'Selected');
-      toast.success('Candidate selected');
-      fetchInterviews();
+      toast.success('Candidate selected - View in Selected filter');
+      // Wait a bit for DB to update
+      await new Promise(resolve => setTimeout(resolve, 500));
+      await fetchInterviews();
+      // Optionally switch to selected filter to show the result
+      setStatusFilter('selected');
     } catch (error) {
       toast.error('Failed to select candidate');
+      console.error('Select error:', error);
     }
   };
 
@@ -61,10 +68,15 @@ const Interviews = () => {
     if (!window.confirm('Are you sure you want to reject this candidate?')) return;
     try {
       await candidatesAPI.updateStatus(candidateId, 'Rejected');
-      toast.success('Candidate rejected');
-      fetchInterviews();
+      toast.success('Candidate rejected - View in Rejected filter');
+      // Wait a bit for DB to update
+      await new Promise(resolve => setTimeout(resolve, 500));
+      await fetchInterviews();
+      // Optionally switch to rejected filter to show the result
+      setStatusFilter('rejected');
     } catch (error) {
       toast.error('Failed to reject candidate');
+      console.error('Reject error:', error);
     }
   };
 
