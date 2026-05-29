@@ -250,43 +250,43 @@ const CandidateProfile = () => {
         </div>
 
         <Tabs defaultValue="overview" className="w-full">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="overview" data-testid="tab-overview">Overview</TabsTrigger>
-            <TabsTrigger value="ai-analysis" data-testid="tab-ai-analysis">AI Analysis</TabsTrigger>
-            <TabsTrigger value="questions" data-testid="tab-questions">Interview Questions</TabsTrigger>
-            <TabsTrigger value="salary" data-testid="tab-salary">Salary Insights</TabsTrigger>
-            <TabsTrigger value="communications" data-testid="tab-communications">Communications</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1 sm:gap-0 h-auto">
+            <TabsTrigger value="overview" className="text-xs sm:text-sm px-2 sm:px-4 py-2" data-testid="tab-overview">Overview</TabsTrigger>
+            <TabsTrigger value="ai-analysis" className="text-xs sm:text-sm px-2 sm:px-4 py-2" data-testid="tab-ai-analysis">AI Analysis</TabsTrigger>
+            <TabsTrigger value="questions" className="text-xs sm:text-sm px-2 sm:px-4 py-2" data-testid="tab-questions">Questions</TabsTrigger>
+            <TabsTrigger value="salary" className="text-xs sm:text-sm px-2 sm:px-4 py-2" data-testid="tab-salary">Salary</TabsTrigger>
+            <TabsTrigger value="communications" className="text-xs sm:text-sm px-2 sm:px-4 py-2" data-testid="tab-communications">Comms</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="overview" className="space-y-6">
-            <Card className="p-6">
-              <h3 className="text-xl font-heading font-semibold mb-4 flex items-center gap-2">
-                <Code className="h-5 w-5" />
+          <TabsContent value="overview" className="space-y-4 sm:space-y-6">
+            <Card className="p-4 sm:p-6">
+              <h3 className="text-lg sm:text-xl font-heading font-semibold mb-4 flex items-center gap-2">
+                <Code className="h-4 w-4 sm:h-5 sm:w-5" />
                 Skills
               </h3>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5 sm:gap-2">
                 {candidate.skills.map((skill, i) => (
-                  <Badge key={i} variant="secondary">{skill}</Badge>
+                  <Badge key={i} variant="secondary" className="text-xs sm:text-sm">{skill}</Badge>
                 ))}
               </div>
             </Card>
 
             {candidate.education && (
-              <Card className="p-6">
-                <h3 className="text-xl font-heading font-semibold mb-4 flex items-center gap-2">
-                  <Award className="h-5 w-5" />
+              <Card className="p-4 sm:p-6">
+                <h3 className="text-lg sm:text-xl font-heading font-semibold mb-4 flex items-center gap-2">
+                  <Award className="h-4 w-4 sm:h-5 sm:w-5" />
                   Education
                 </h3>
-                <p>{candidate.education}</p>
+                <p className="text-sm sm:text-base">{candidate.education}</p>
               </Card>
             )}
 
             {candidate.certifications.length > 0 && (
-              <Card className="p-6">
-                <h3 className="text-xl font-heading font-semibold mb-4">Certifications</h3>
+              <Card className="p-4 sm:p-6">
+                <h3 className="text-lg sm:text-xl font-heading font-semibold mb-4">Certifications</h3>
                 <ul className="space-y-2">
                   {candidate.certifications.map((cert, i) => (
-                    <li key={i} className="text-muted-foreground flex items-start gap-2">
+                    <li key={i} className="text-xs sm:text-sm text-muted-foreground flex items-start gap-2">
                       <span className="text-primary mt-1">✓</span>
                       <span>{cert}</span>
                     </li>
@@ -296,32 +296,32 @@ const CandidateProfile = () => {
             )}
           </TabsContent>
 
-          <TabsContent value="ai-analysis" className="space-y-6">
+          <TabsContent value="ai-analysis" className="space-y-4 sm:space-y-6">
             {score ? (
               <>
-                <Card className="p-6">
-                  <h3 className="text-xl font-heading font-semibold mb-4">Match Breakdown</h3>
+                <Card className="p-4 sm:p-6">
+                  <h3 className="text-lg sm:text-xl font-heading font-semibold mb-4">Match Breakdown</h3>
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between text-sm sm:text-base">
                       <span>Skills Match</span>
                       <span className="font-bold">{score.skills_score}/10</span>
                     </div>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between text-sm sm:text-base">
                       <span>Experience Match</span>
                       <span className="font-bold">{score.experience_score}/10</span>
                     </div>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between text-sm sm:text-base">
                       <span>Education Match</span>
                       <span className="font-bold">{score.education_score}/10</span>
                     </div>
                   </div>
                 </Card>
 
-                <Card className="p-6 border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-950/20">
-                  <h3 className="text-xl font-heading font-semibold mb-4 text-green-700 dark:text-green-400">Strengths</h3>
+                <Card className="p-4 sm:p-6 border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-950/20">
+                  <h3 className="text-lg sm:text-xl font-heading font-semibold mb-4 text-green-700 dark:text-green-400">Strengths</h3>
                   <ul className="space-y-2">
                     {score.strengths.map((strength, i) => (
-                      <li key={i} className="text-sm flex items-start gap-2">
+                      <li key={i} className="text-xs sm:text-sm flex items-start gap-2">
                         <span className="text-green-600 mt-1 font-bold">+</span>
                         <span>{strength}</span>
                       </li>
@@ -329,11 +329,11 @@ const CandidateProfile = () => {
                   </ul>
                 </Card>
 
-                <Card className="p-6 border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20">
-                  <h3 className="text-xl font-heading font-semibold mb-4 text-amber-700 dark:text-amber-400">Weaknesses</h3>
+                <Card className="p-4 sm:p-6 border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20">
+                  <h3 className="text-lg sm:text-xl font-heading font-semibold mb-4 text-amber-700 dark:text-amber-400">Weaknesses</h3>
                   <ul className="space-y-2">
                     {score.weaknesses.map((weakness, i) => (
-                      <li key={i} className="text-sm flex items-start gap-2">
+                      <li key={i} className="text-xs sm:text-sm flex items-start gap-2">
                         <span className="text-amber-600 mt-1">!</span>
                         <span>{weakness}</span>
                       </li>
@@ -342,14 +342,14 @@ const CandidateProfile = () => {
                 </Card>
               </>
             ) : (
-              <Card className="p-12 text-center">
-                <p className="text-muted-foreground mb-4">No AI analysis available yet</p>
-                <p className="text-sm text-muted-foreground">Score this candidate from the Candidates page</p>
+              <Card className="p-8 sm:p-12 text-center">
+                <p className="text-sm sm:text-base text-muted-foreground mb-4">No AI analysis available yet</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Score this candidate from the Candidates page</p>
               </Card>
             )}
           </TabsContent>
 
-          <TabsContent value="questions" className="space-y-6">
+          <TabsContent value="questions" className="space-y-4 sm:space-y-6">
             {questions ? (
               <>
                 <Card className="p-6">
