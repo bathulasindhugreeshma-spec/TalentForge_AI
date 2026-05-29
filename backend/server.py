@@ -386,11 +386,13 @@ async def analyze_candidate_complete(candidate_id: str, job_id: str, session_tok
                 **score_data,
                 "created_at": datetime.now(timezone.utc)
             }
-            await db.resume_scores.insert_one(score_doc)
+            await db.resume_scores.insert_one(score_doc.copy())
             await db.candidates.update_one(
                 {"candidate_id": candidate_id},
                 {"$set": {"status": "AI Reviewed"}}
             )
+            # Remove _id if MongoDB added it
+            score_doc.pop("_id", None)
             results["score"] = score_doc
     except Exception as e:
         results["score_error"] = str(e)
@@ -417,7 +419,9 @@ async def analyze_candidate_complete(candidate_id: str, job_id: str, session_tok
                 "advanced_questions": questions_data["advanced_questions"],
                 "created_at": datetime.now(timezone.utc)
             }
-            await db.interview_questions.insert_one(questions_doc)
+            await db.interview_questions.insert_one(questions_doc.copy())
+            # Remove _id if MongoDB added it
+            questions_doc.pop("_id", None)
             results["questions"] = questions_doc
     except Exception as e:
         results["questions_error"] = str(e)
@@ -442,7 +446,9 @@ async def analyze_candidate_complete(candidate_id: str, job_id: str, session_tok
                 **salary_data,
                 "created_at": datetime.now(timezone.utc)
             }
-            await db.salary_recommendations.insert_one(salary_doc)
+            await db.salary_recommendations.insert_one(salary_doc.copy())
+            # Remove _id if MongoDB added it
+            salary_doc.pop("_id", None)
             results["salary"] = salary_doc
     except Exception as e:
         results["salary_error"] = str(e)
