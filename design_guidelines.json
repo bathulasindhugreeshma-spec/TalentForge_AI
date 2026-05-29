@@ -1,0 +1,179 @@
+{
+  "app_name": "TalentForge AI",
+  "domain": "Enterprise B2B SaaS / HR Tech",
+  "design_philosophy": {
+    "core_principles": [
+      "Clarity-first: Present the most important metric or task immediately.",
+      "Progressive disclosure: Surface summaries first, reveal deep data through clicks.",
+      "Executive aesthetic: Look like a commercial product (Linear/Stripe), not a generic admin template.",
+      "Optical precision: Use crisp borders, deliberate negative space, and refined typography."
+    ],
+    "archetype": "Archetype 4 (Swiss & High-Contrast) with Premium SaaS characteristics",
+    "theme_support": "Light Mode (Default) and Dark Mode"
+  },
+  "colors": {
+    "primary": {
+      "DEFAULT": "#3B82F6",
+      "hover": "#2563EB",
+      "light": "#EFF6FF",
+      "dark_text": "#60A5FA"
+    },
+    "success": {
+      "DEFAULT": "#059669",
+      "hover": "#047857",
+      "light": "#ECFDF5"
+    },
+    "danger": {
+      "DEFAULT": "#EF4444",
+      "hover": "#DC2626",
+      "light": "#FEF2F2"
+    },
+    "warning": {
+      "DEFAULT": "#F59E0B",
+      "light": "#FFFBEB"
+    },
+    "light_mode": {
+      "background": "#F8FAFC",
+      "surface": "#FFFFFF",
+      "surface_hover": "#F1F5F9",
+      "text_primary": "#0F172A",
+      "text_secondary": "#64748B",
+      "border": "#E2E8F0",
+      "border_focus": "#CBD5E1"
+    },
+    "dark_mode": {
+      "background": "#0F172A",
+      "surface": "#1E293B",
+      "surface_hover": "#334155",
+      "text_primary": "#F8FAFC",
+      "text_secondary": "#94A3B8",
+      "border": "#334155",
+      "border_focus": "#475569"
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Cabinet Grotesk, sans-serif",
+      "body": "IBM Plex Sans, sans-serif"
+    },
+    "rules": {
+      "h1": "text-3xl sm:text-4xl font-bold tracking-tight",
+      "h2": "text-2xl sm:text-3xl font-semibold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-medium",
+      "body": "text-sm sm:text-base leading-relaxed",
+      "labels": "text-xs font-semibold uppercase tracking-[0.1em] text-text-secondary",
+      "general": "Never use Inter. Rely on font weight and tight tracking for headings to build tension. Use high contrast for readability."
+    }
+  },
+  "layout_and_spacing": {
+    "strategy": "Spacious and Modern",
+    "sidebar": "Collapsible left sidebar (w-64 default, w-20 collapsed). Fixed position.",
+    "top_nav": "Sticky top bar featuring Global Search, User Profile Dropdown, and Notification Center. Glassmorphism effect: backdrop-blur-xl bg-white/70 (light) or bg-slate-900/60 (dark) with a 1px bottom border.",
+    "main_content": "Add pt-[header-height] and pl-[sidebar-width]. Max-width container for content (max-w-7xl) centered with mx-auto and generous padding (p-6 to p-12).",
+    "grids": "Control Room Bento. grid-cols-1 md:grid-cols-4 lg:grid-cols-12 with gap-6. Avoid uniform squares."
+  },
+  "surface_styles": {
+    "cards": "Flat background, 1px subtle border (border-border), rounded-xl. NO heavy drop shadows in light mode, use shadow-sm. In dark mode, use border-slate-700/50 and a very subtle inner shadow.",
+    "buttons": "Primary: Solid primary color, rounded-lg, font-medium, hover:-translate-y-[1px] transition-transform shadow-sm. Secondary: Outline with transparent background, hover:bg-slate-50.",
+    "inputs": "Shadcn default inputs, but rounded-lg. Focus state MUST have ring-2 ring-primary/20 and border-primary.",
+    "glassmorphism": "Used ONLY for floating elements (sticky header, modals, dropdowns). Must include backdrop-blur-xl and a 1px border."
+  },
+  "components_strategy": {
+    "sidebar": "Use Lucide React icons. Active state gets a modern subtle gradient background (e.g., bg-gradient-to-r from-blue-50 to-transparent in light mode) with a 2px left border using primary color.",
+    "dashboard_kpis": "Top row. Each card contains a small Lucide icon, large number (Cabinet Grotesk), and a trend indicator badge. Color-coded (Blue for Jobs, Purple for Candidates, etc.).",
+    "candidate_table": "Modern data table. Compact rows, clear typography. Use badges for Match Scores (Excellent=Success, Strong=Primary, Moderate=Warning, Weak=Danger). Include quick action dropdowns.",
+    "candidate_profile": "LinkedIn-style. Massive header with avatar, name, experience, match score. Tabs below (Overview, Resume, AI Analysis, Questions, Salary, Comms). The layout should split into a 2/3 main content and 1/3 sidebar structure.",
+    "ai_insights_cards": "Distinct visual treatment. Use a subtle gradient border or background (see media URLs) to indicate 'AI Generated' content. Prominent typography for strengths and weaknesses.",
+    "kanban_board": "For hiring pipeline. Column backgrounds slightly darker than main surface. Draggable cards with candidate info and avatar.",
+    "base_library": "Use Shadcn UI for standard components. Heavily customize border-radius to `0.5rem` and shadows to match Linear's crispness. Use purely Tailwind/HTML for complex, unique layouts like the profile header."
+  },
+  "icons_and_assets": {
+    "library": "lucide-react",
+    "mapping": {
+      "Dashboard": "LayoutDashboard",
+      "Job Descriptions": "FileText",
+      "Upload Resumes": "UploadCloud",
+      "Candidates": "Users",
+      "Interviews": "CalendarDays",
+      "Communications": "MessageSquare",
+      "Analytics": "BarChart3",
+      "Settings": "Settings",
+      "Logout": "LogOut"
+    }
+  },
+  "media": {
+    "backgrounds": [
+      {
+        "category": "auth_login_bg",
+        "url": "https://static.prod-images.emergentagent.com/jobs/8378ea01-fe96-425c-86f7-af212c3a4894/images/5b101107a612110e912f566fb0f5e3066eea973cce8359b459346568c43efeb1.png",
+        "description": "Abstract elegant glowing network nodes for login screen"
+      },
+      {
+        "category": "ai_insights_bg",
+        "url": "https://static.prod-images.emergentagent.com/jobs/8378ea01-fe96-425c-86f7-af212c3a4894/images/6440120d2f5ed6f7339e80ffd5c222a736bdd0707845e49811760bfe94423ada.png",
+        "description": "Subtle gradient mesh for AI Insights widget background or banner"
+      }
+    ],
+    "candidate_avatars": [
+      {
+        "category": "avatar_1",
+        "url": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc4MDA3ODY4MHww&ixlib=rb-4.1.0&q=85",
+        "description": "Man portrait"
+      },
+      {
+        "category": "avatar_2",
+        "url": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwzfHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc4MDA3ODY4MHww&ixlib=rb-4.1.0&q=85",
+        "description": "Woman smiling"
+      },
+      {
+        "category": "avatar_3",
+        "url": "https://images.unsplash.com/photo-1607503873903-c5e95f80d7b9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHw0fHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdCUyMHBvcnRyYWl0fGVufDB8fHx8MTc4MDA3ODY4MHww&ixlib=rb-4.1.0&q=85",
+        "description": "Woman in black crew neck"
+      },
+      {
+        "category": "avatar_4",
+        "url": "https://images.pexels.com/photos/26872232/pexels-photo-26872232.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Man in blue suit"
+      }
+    ],
+    "company_logos": [
+      {
+        "category": "company_logo_1",
+        "url": "https://images.unsplash.com/photo-1691443297137-68818fe7bce9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwzfHxhYnN0cmFjdCUyMHRlY2glMjBzdGFydHVwJTIwbG9nb3xlbnwwfHx8fDE3ODAwNzg2ODF8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Blue and green abstract object"
+      },
+      {
+        "category": "company_logo_2",
+        "url": "https://images.unsplash.com/photo-1689443111130-6e9c7dfd8f9e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMHRlY2glMjBzdGFydHVwJTIwbG9nb3xlbnwwfHx8fDE3ODAwNzg2ODF8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Dark background with purple geometric design"
+      }
+    ],
+    "team_office": [
+      {
+        "category": "office_team_1",
+        "url": "https://images.pexels.com/photos/7108269/pexels-photo-7108269.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Business professionals discussing strategy"
+      }
+    ]
+  },
+  "micro_interactions": {
+    "hover": "Subtle translations (-translate-y-[1px]) and color darkening. Avoid extreme bouncy animations.",
+    "transitions": "Use transition-all duration-200 ease-out for most interactions.",
+    "loading": "Use pulsing skeletons (animate-pulse with bg-slate-200 or dark:bg-slate-700).",
+    "empty_states": "Centered content, muted icons, clear CTA buttons."
+  },
+  "accessibility_and_testing": {
+    "contrast": "Ensure text over cards and backgrounds meets WCAG AA standards. Use text-shadow if placed over gradient images.",
+    "data_testid": "MANDATORY. All interactive elements (buttons, links, form inputs, menus, tabs, quick actions) MUST have a data-testid attribute formatted as kebab-case, role-based. Example: data-testid='login-button', data-testid='candidate-row-action'."
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the color hex codes provided for light and dark modes. Do not default to Tailwind's slate unless specified.",
+    "Use Cabinet Grotesk for all headings. Import it if necessary via font-face or Google Fonts equivalent. Use IBM Plex Sans for body text.",
+    "Build the dashboard layout meticulously: a fixed, collapsible sidebar, a sticky top navigation bar, and a main content area that accounts for fixed heights.",
+    "Always use the media URLs provided here. DO NOT use placeholder services like via.placeholder.com. If you need an avatar, pick one from the 'candidate_avatars' array.",
+    "Implement data-testid attributes universally across all interactive elements.",
+    "Ensure that Google OAuth is the only authentication method handled visually (hide email/password inputs).",
+    "In the candidate profile page, focus heavily on UI elegance. Use the 'ai_insights_bg' URL as a background layer for the AI match score or summary card.",
+    "Remember to include Tailwind dark mode strategies via the 'dark:' prefix across all custom components."
+  ]
+}
