@@ -312,7 +312,19 @@ async def get_candidates(status: Optional[str] = None, session_token: Optional[s
         query["status"] = status
     
     candidates = await db.candidates.find(query, {"_id": 0}).to_list(1000)
-    return [Candidate(**c) for c in candidates]
+    
+    # Fetch scores for all candidates
+    result = []
+    for candidate in candidates:
+        scores = await db.resume_scores.find(
+            {"candidate_id": candidate["candidate_id"]},
+            {"_id": 0, "overall_score": 1}
+        ).to_list(10)
+        if scores:
+            candidate["top_score"] = max(score.get("overall_score", 0) for score in scores)
+        result.append(candidate)
+    
+    return result
 
 
 @api_router.get("/candidates/{candidate_id}", response_model=Candidate)

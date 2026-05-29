@@ -121,9 +121,9 @@ Only return valid JSON, no markdown."""
 
 class SalaryRecommendationService(AIService):
     async def recommend_salary(self, job_description: Dict[str, Any], candidate: Dict[str, Any]) -> Dict[str, Any]:
-        system_message = "You are an expert compensation analyst that provides data-driven salary recommendations based on market rates, skills, and experience."
+        system_message = "You are an expert compensation analyst that provides data-driven salary recommendations based on Indian market rates, skills, and experience. All amounts should be in Indian Rupees (INR)."
         
-        user_message = f"""Provide salary recommendation for this candidate and role.
+        user_message = f"""Provide salary recommendation for this candidate and role in the INDIAN MARKET.
 
 Job Description:
 - Title: {job_description.get('title')}
@@ -137,7 +137,18 @@ Candidate:
 - Education: {candidate.get('education')}
 - Current Company: {candidate.get('current_company')}
 
+IMPORTANT: Base your recommendation on INDIAN MARKET salary standards. Provide amounts in Indian Rupees (INR) only.
+
 Provide JSON response:
+{{
+  "market_salary_range": {{"min": 800000, "max": 1200000}},
+  "recommended_salary_range": {{"min": 900000, "max": 1100000}},
+  "suggested_offer": 1000000,
+  "confidence_level": "High/Medium/Low",
+  "reasoning": "Detailed explanation of the recommendation based on Indian market standards"
+}}
+
+Only return valid JSON, no markdown."""
 {{
   "market_salary_range": {{"min": 80000, "max": 120000}},
   "recommended_salary_range": {{"min": 90000, "max": 110000}},

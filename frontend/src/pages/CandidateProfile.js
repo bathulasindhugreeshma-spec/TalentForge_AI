@@ -31,6 +31,7 @@ const CandidateProfile = () => {
   const [showInvitationDialog, setShowInvitationDialog] = useState(false);
   const [invitation, setInvitation] = useState(null);
   const [generatingInvitation, setGeneratingInvitation] = useState(false);
+  const [editableInvitation, setEditableInvitation] = useState({ subject: '', body: '' });
 
   useEffect(() => {
     fetchData();
@@ -107,6 +108,10 @@ const CandidateProfile = () => {
     try {
       const res = await interviewsAPI.generateInvitation(candidateId, selectedJob);
       setInvitation(res.data);
+      setEditableInvitation({
+        subject: res.data.invitation_content.subject,
+        body: res.data.invitation_content.body
+      });
       setShowInvitationDialog(true);
       toast.success('Interview invitation generated');
     } catch (error) {
@@ -374,21 +379,27 @@ const CandidateProfile = () => {
             {salary ? (
               <>
                 <Card className="p-6">
-                  <h3 className="text-xl font-heading font-semibold mb-4">Salary Recommendation</h3>
+                  <h3 className="text-xl font-heading font-semibold mb-4">Salary Recommendation (INR)</h3>
                   <div className="space-y-4">
                     <div>
-                      <p className="text-sm text-muted-foreground">Market Range</p>
+                      <p className="text-sm text-muted-foreground">Market Range (Indian Market)</p>
                       <p className="text-2xl font-bold">
-                        ${salary.market_salary_range.min.toLocaleString()} - ${salary.market_salary_range.max.toLocaleString()}
+                        ₹{(salary.market_salary_range.min / 100000).toFixed(1)}L - ₹{(salary.market_salary_range.max / 100000).toFixed(1)}L
                       </p>
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">Recommended Offer</p>
-                      <p className="text-3xl font-bold text-primary">${salary.suggested_offer.toLocaleString()}</p>
+                      <p className="text-3xl font-bold text-primary">₹{(salary.suggested_offer / 100000).toFixed(2)} LPA</p>
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground mb-2">Reasoning</p>
                       <p className="text-sm">{salary.reasoning}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-muted-foreground">Confidence:</span>
+                      <Badge variant={salary.confidence_level === 'High' ? 'default' : 'secondary'}>
+                        {salary.confidence_level}
+                      </Badge>
                     </div>
                   </div>
                 </Card>
@@ -433,25 +444,42 @@ const CandidateProfile = () => {
         </Tabs>
 
         <Dialog open={showInvitationDialog} onOpenChange={setShowInvitationDialog}>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Interview Invitation Preview</DialogTitle>
             </DialogHeader>
             {invitation && (
               <div className="space-y-4">
                 <div>
-                  <Label>Subject</Label>
-                  <p className="font-medium">{invitation.invitation_content.subject}</p>
+                  <Label>Subject (Editable)</Label>
+                  <Input 
+                    value={editableInvitation.subject} 
+                    onChange={(e) => setEditableInvitation({...editableInvitation, subject: e.target.value})}
+                    className="font-medium"
+                  />
                 </div>
                 <div>
-                  <Label>Email Body</Label>
-                  <div className="p-4 bg-muted rounded-lg whitespace-pre-wrap text-sm">
-                    {invitation.invitation_content.body}
-                  </div>
+                  <Label>Email Body (Editable)</Label>
+                  <textarea
+                    className="w-full min-h-[300px] p-4 bg-muted rounded-lg text-sm font-mono"
+                    value={editableInvitation.body}
+                    onChange={(e) => setEditableInvitation({...editableInvitation, body: e.target.value})}
+                  />
+                </div>
+                <div className="bg-blue-50 dark:bg-blue-950 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+                  <p className="text-sm text-blue-700 dark:text-blue-400">
+                    <strong>Note:</strong> No actual email will be sent. This is a preview that will be marked as "Sent" in the system.
+                  </p>
                 </div>
                 <div className="flex gap-2">
                   <Button onClick={handleMarkSent} className="flex-1">
                     Mark as Sent
+                  </Button>
+                  <Button variant="outline" onClick={() => {
+                    navigator.clipboard.writeText(`Subject: ${editableInvitation.subject}\n\n${editableInvitation.body}`);
+                    toast.success('Copied to clipboard');
+                  }}>
+                    Copy
                   </Button>
                   <Button variant="outline" onClick={() => setShowInvitationDialog(false)}>
                     Close

@@ -181,6 +181,13 @@ const Candidates = () => {
                   </div>
 
                   <div className="flex flex-col items-end gap-3">
+                    {candidate.top_score && (
+                      <div className="text-center px-3 py-1 bg-gradient-to-br from-primary/10 to-purple-500/10 rounded-lg border border-primary/20">
+                        <div className="text-lg font-heading font-bold text-primary">{candidate.top_score}/10</div>
+                        <div className="text-xs text-muted-foreground">Score</div>
+                      </div>
+                    )}
+                    
                     <Badge className={`${
                       candidate.status === 'Selected' ? 'bg-green-500' :
                       candidate.status === 'Interview Scheduled' ? 'bg-blue-500' :
@@ -201,7 +208,7 @@ const Candidates = () => {
                       }}
                       data-testid={`score-candidate-${candidate.candidate_id}`}
                     >
-                      Score Resume
+                      {candidate.top_score ? 'Rescore' : 'Score Resume'}
                     </Button>
                   </div>
                 </div>
