@@ -49,11 +49,11 @@ const Interviews = () => {
 
   const handleSelect = async (candidateId) => {
     try {
-      await candidatesAPI.updateStatus(candidateId, 'Shortlisted');
-      toast.success('Candidate shortlisted');
+      await candidatesAPI.updateStatus(candidateId, 'Selected');
+      toast.success('Candidate selected');
       fetchInterviews();
     } catch (error) {
-      toast.error('Failed to shortlist candidate');
+      toast.error('Failed to select candidate');
     }
   };
 
@@ -75,7 +75,6 @@ const Interviews = () => {
       return false;
     }
     if (statusFilter === 'all') return true;
-    if (statusFilter === 'shortlisted') return candidate?.status === 'Shortlisted';
     if (statusFilter === 'scheduled') return interview.status === 'Scheduled';
     return true;
   });
@@ -95,7 +94,6 @@ const Interviews = () => {
             <SelectContent>
               <SelectItem value="all">All Interviews</SelectItem>
               <SelectItem value="scheduled">Scheduled</SelectItem>
-              <SelectItem value="shortlisted">Shortlisted</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -150,7 +148,7 @@ const Interviews = () => {
 
                     <div className="flex flex-col items-end gap-3">
                       <Badge className={`${
-                        candidate?.status === 'Shortlisted' ? 'bg-green-500' :
+                        candidate?.status === 'Selected' ? 'bg-green-500' :
                         candidate?.status === 'Rejected' ? 'bg-red-500' :
                         interview.status === 'Scheduled' ? 'bg-blue-500' :
                         'bg-gray-500'
@@ -167,7 +165,7 @@ const Interviews = () => {
                           <Eye className="h-4 w-4 mr-1" />
                           View
                         </Button>
-                        {candidate?.status !== 'Shortlisted' && candidate?.status !== 'Rejected' && (
+                        {candidate?.status !== 'Selected' && candidate?.status !== 'Rejected' && (
                           <>
                             <Button
                               size="sm"
@@ -175,7 +173,7 @@ const Interviews = () => {
                               onClick={() => handleSelect(interview.candidate_id)}
                             >
                               <UserCheck className="h-4 w-4 mr-1" />
-                              Shortlist
+                              Select
                             </Button>
                             <Button
                               size="sm"

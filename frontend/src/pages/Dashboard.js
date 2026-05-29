@@ -104,7 +104,7 @@ const Dashboard = () => {
             testId="kpi-resumes"
           />
           <KPICard
-            title="Shortlisted"
+            title="Selected"
             value={analytics?.total_shortlisted || 0}
             icon={UserCheck}
             color="bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400"

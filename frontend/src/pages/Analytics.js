@@ -96,7 +96,7 @@ const Analytics = () => {
             color="bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400"
           />
           <KPICard
-            title="Shortlisted"
+            title="Selected"
             value={analytics?.total_shortlisted || 0}
             icon={TrendingUp}
             color="bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400"

@@ -749,10 +749,10 @@ async def get_dashboard_analytics(session_token: Optional[str] = Cookie(None), a
     total_candidates = await db.candidates.count_documents({"user_id": user["user_id"]})
     total_resumes = await db.resumes.count_documents({"user_id": user["user_id"]})
     
-    # Count shortlisted (candidates with status "Shortlisted" OR "Selected")
+    # Count selected candidates (no longer "Shortlisted")
     total_shortlisted = await db.candidates.count_documents({
         "user_id": user["user_id"], 
-        "status": {"$in": ["Shortlisted", "Selected"]}
+        "status": "Selected"
     })
     
     # Count only interviews that were actually sent (status "Scheduled")
@@ -765,7 +765,7 @@ async def get_dashboard_analytics(session_token: Optional[str] = Cookie(None), a
     invitations_sent = await db.communications.count_documents({"user_id": user["user_id"], "type": "Marked As Sent"})
     
     candidates_by_status = {}
-    for status in ["Applied", "AI Reviewed", "Shortlisted", "Interview Scheduled", "Interview Completed", "Selected", "Rejected"]:
+    for status in ["Applied", "AI Reviewed", "Interview Scheduled", "Interview Completed", "Selected", "Rejected"]:
         count = await db.candidates.count_documents({"user_id": user["user_id"], "status": status})
         if count > 0:  # Only include statuses with candidates
             candidates_by_status[status] = count

@@ -321,7 +321,10 @@ const CandidateProfile = () => {
                   <h3 className="text-xl font-heading font-semibold mb-4 text-green-700 dark:text-green-400">Strengths</h3>
                   <ul className="space-y-2">
                     {score.strengths.map((strength, i) => (
-                      <li key={i} className="text-sm">\u2713 {strength}</li>
+                      <li key={i} className="text-sm flex items-start gap-2">
+                        <span className="text-green-600 mt-1 font-bold">+</span>
+                        <span>{strength}</span>
+                      </li>
                     ))}
                   </ul>
                 </Card>

@@ -72,9 +72,9 @@ Only return valid JSON, no markdown formatting."""
 
 class InterviewQuestionService(AIService):
     async def generate_questions(self, job_description: Dict[str, Any], candidate: Dict[str, Any]) -> Dict[str, List[Dict[str, str]]]:
-        system_message = "You are an expert HR interviewer that generates relevant, insightful interview questions based on job requirements and candidate profiles."
+        system_message = "You are an expert technical interviewer specializing in software engineering roles. Generate challenging, practical interview questions with strong focus on coding and system design for advanced questions."
         
-        user_message = f"""Generate interview questions for this candidate and role.
+        user_message = f"""Generate comprehensive interview questions for this technical candidate and role.
 
 Job Description:
 - Title: {job_description.get('title')}
@@ -86,18 +86,22 @@ Candidate:
 - Experience: {candidate.get('experience')}
 
 Generate exactly:
-- 10 Basic questions (general questions about background, motivation, and understanding of role)
-- 10 Medium questions (scenario-based, behavioral, and problem-solving questions)
-- 10 Advanced questions (deep technical questions, system design, and coding challenges)
+- 10 Basic questions (general questions about background, motivation, past projects, and understanding of role)
+- 10 Medium questions (scenario-based, behavioral, problem-solving, and technical concepts)
+- 10 Advanced questions (MUST include at least 5-6 coding problems, 2-3 system design questions, and deep technical questions)
+
+CRITICAL for Advanced Questions:
+- Include data structure & algorithm problems (arrays, strings, trees, graphs, dynamic programming)
+- Include system design questions (design scalable systems, APIs, databases)
+- Include architecture and optimization questions
+- Include real-world coding scenarios related to their tech stack
 
 For each question provide:
-- question: The interview question
-- expected_answer: What a good answer should cover
+- question: The interview question (for coding: provide clear problem statement with examples)
+- expected_answer: What a good answer should cover (for coding: include approach, complexity, edge cases)
 - difficulty: basic/medium/advanced
-- category: technical/behavioral/scenario_based/problem_solving/coding
+- category: technical/behavioral/scenario_based/problem_solving/coding/system_design
 - evaluation_criteria: How to evaluate the answer
-
-IMPORTANT: Include at least 3-4 coding questions in the advanced section for technical roles.
 
 Return as JSON:
 {{
