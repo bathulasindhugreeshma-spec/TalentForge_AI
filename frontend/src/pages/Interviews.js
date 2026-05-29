@@ -49,11 +49,11 @@ const Interviews = () => {
 
   const handleSelect = async (candidateId) => {
     try {
-      await candidatesAPI.updateStatus(candidateId, 'Selected');
-      toast.success('Candidate selected');
+      await candidatesAPI.updateStatus(candidateId, 'Shortlisted');
+      toast.success('Candidate shortlisted');
       fetchInterviews();
     } catch (error) {
-      toast.error('Failed to select candidate');
+      toast.error('Failed to shortlist candidate');
     }
   };
 
@@ -70,9 +70,12 @@ const Interviews = () => {
 
   const filteredInterviews = interviews.filter(interview => {
     const candidate = candidates[interview.candidate_id];
+    // Don't show selected or rejected candidates
+    if (candidate?.status === 'Selected' || candidate?.status === 'Rejected') {
+      return false;
+    }
     if (statusFilter === 'all') return true;
-    if (statusFilter === 'selected') return candidate?.status === 'Selected';
-    if (statusFilter === 'rejected') return candidate?.status === 'Rejected';
+    if (statusFilter === 'shortlisted') return candidate?.status === 'Shortlisted';
     if (statusFilter === 'scheduled') return interview.status === 'Scheduled';
     return true;
   });
@@ -92,8 +95,7 @@ const Interviews = () => {
             <SelectContent>
               <SelectItem value="all">All Interviews</SelectItem>
               <SelectItem value="scheduled">Scheduled</SelectItem>
-              <SelectItem value="selected">Selected</SelectItem>
-              <SelectItem value="rejected">Rejected</SelectItem>
+              <SelectItem value="shortlisted">Shortlisted</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -148,7 +150,7 @@ const Interviews = () => {
 
                     <div className="flex flex-col items-end gap-3">
                       <Badge className={`${
-                        candidate?.status === 'Selected' ? 'bg-green-500' :
+                        candidate?.status === 'Shortlisted' ? 'bg-green-500' :
                         candidate?.status === 'Rejected' ? 'bg-red-500' :
                         interview.status === 'Scheduled' ? 'bg-blue-500' :
                         'bg-gray-500'
@@ -165,7 +167,7 @@ const Interviews = () => {
                           <Eye className="h-4 w-4 mr-1" />
                           View
                         </Button>
-                        {candidate?.status !== 'Selected' && candidate?.status !== 'Rejected' && (
+                        {candidate?.status !== 'Shortlisted' && candidate?.status !== 'Rejected' && (
                           <>
                             <Button
                               size="sm"
@@ -173,7 +175,7 @@ const Interviews = () => {
                               onClick={() => handleSelect(interview.candidate_id)}
                             >
                               <UserCheck className="h-4 w-4 mr-1" />
-                              Select
+                              Shortlist
                             </Button>
                             <Button
                               size="sm"

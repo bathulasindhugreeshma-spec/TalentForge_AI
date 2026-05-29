@@ -46,6 +46,9 @@ export const resumesAPI = {
 };
 
 export const aiAPI = {
+  analyzeComplete: (candidateId, jobId) =>
+    api.post('/ai/analyze-candidate', null, { params: { candidate_id: candidateId, job_id: jobId } }),
+  
   scoreResume: (candidateId, jobId) => 
     api.post('/ai/score-resume', null, { params: { candidate_id: candidateId, job_id: jobId } }),
   

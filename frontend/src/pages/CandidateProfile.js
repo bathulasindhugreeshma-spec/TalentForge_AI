@@ -7,6 +7,7 @@ import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Badge } from '../components/ui/badge';
+import { Input } from '../components/ui/input';
 import { toast } from 'sonner';
 import {
   Dialog,
@@ -285,7 +286,10 @@ const CandidateProfile = () => {
                 <h3 className="text-xl font-heading font-semibold mb-4">Certifications</h3>
                 <ul className="space-y-2">
                   {candidate.certifications.map((cert, i) => (
-                    <li key={i} className="text-muted-foreground">\u2022 {cert}</li>
+                    <li key={i} className="text-muted-foreground flex items-start gap-2">
+                      <span className="text-primary mt-1">✓</span>
+                      <span>{cert}</span>
+                    </li>
                   ))}
                 </ul>
               </Card>
@@ -326,7 +330,10 @@ const CandidateProfile = () => {
                   <h3 className="text-xl font-heading font-semibold mb-4 text-amber-700 dark:text-amber-400">Weaknesses</h3>
                   <ul className="space-y-2">
                     {score.weaknesses.map((weakness, i) => (
-                      <li key={i} className="text-sm">\u2022 {weakness}</li>
+                      <li key={i} className="text-sm flex items-start gap-2">
+                        <span className="text-amber-600 mt-1">!</span>
+                        <span>{weakness}</span>
+                      </li>
                     ))}
                   </ul>
                 </Card>

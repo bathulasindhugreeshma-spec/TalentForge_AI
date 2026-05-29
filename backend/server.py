@@ -353,6 +353,103 @@ async def update_candidate_status(candidate_id: str, status: str, session_token:
     return {"message": "Status updated successfully"}
 
 
+@api_router.post("/ai/analyze-candidate")
+async def analyze_candidate_complete(candidate_id: str, job_id: str, session_token: Optional[str] = Cookie(None), authorization: Optional[str] = Header(None)):
+    """Generate all AI insights for a candidate against a job"""
+    user = await get_current_user(db, session_token, authorization)
+    
+    candidate = await db.candidates.find_one({"candidate_id": candidate_id, "user_id": user["user_id"]}, {"_id": 0})
+    job = await db.job_descriptions.find_one({"job_id": job_id, "user_id": user["user_id"]}, {"_id": 0})
+    
+    if not candidate or not job:
+        raise HTTPException(status_code=404, detail="Candidate or Job not found")
+    
+    results = {}
+    
+    # Generate score
+    try:
+        existing_score = await db.resume_scores.find_one(
+            {"candidate_id": candidate_id, "job_id": job_id},
+            {"_id": 0}
+        )
+        
+        if existing_score:
+            results["score"] = existing_score
+        else:
+            score_data = await resume_scoring_service.score_resume(job, candidate)
+            score_id = f"score_{uuid.uuid4().hex[:12]}"
+            score_doc = {
+                "score_id": score_id,
+                "candidate_id": candidate_id,
+                "job_id": job_id,
+                "user_id": user["user_id"],
+                **score_data,
+                "created_at": datetime.now(timezone.utc)
+            }
+            await db.resume_scores.insert_one(score_doc)
+            await db.candidates.update_one(
+                {"candidate_id": candidate_id},
+                {"$set": {"status": "AI Reviewed"}}
+            )
+            results["score"] = score_doc
+    except Exception as e:
+        results["score_error"] = str(e)
+    
+    # Generate interview questions
+    try:
+        existing_questions = await db.interview_questions.find_one(
+            {"candidate_id": candidate_id, "job_id": job_id},
+            {"_id": 0}
+        )
+        
+        if existing_questions:
+            results["questions"] = existing_questions
+        else:
+            questions_data = await interview_question_service.generate_questions(job, candidate)
+            questions_id = f"questions_{uuid.uuid4().hex[:12]}"
+            questions_doc = {
+                "questions_id": questions_id,
+                "candidate_id": candidate_id,
+                "job_id": job_id,
+                "user_id": user["user_id"],
+                "basic_questions": questions_data["basic_questions"],
+                "medium_questions": questions_data["medium_questions"],
+                "advanced_questions": questions_data["advanced_questions"],
+                "created_at": datetime.now(timezone.utc)
+            }
+            await db.interview_questions.insert_one(questions_doc)
+            results["questions"] = questions_doc
+    except Exception as e:
+        results["questions_error"] = str(e)
+    
+    # Generate salary recommendation
+    try:
+        existing_salary = await db.salary_recommendations.find_one(
+            {"candidate_id": candidate_id, "job_id": job_id},
+            {"_id": 0}
+        )
+        
+        if existing_salary:
+            results["salary"] = existing_salary
+        else:
+            salary_data = await salary_recommendation_service.recommend_salary(job, candidate)
+            salary_id = f"salary_{uuid.uuid4().hex[:12]}"
+            salary_doc = {
+                "salary_id": salary_id,
+                "candidate_id": candidate_id,
+                "job_id": job_id,
+                "user_id": user["user_id"],
+                **salary_data,
+                "created_at": datetime.now(timezone.utc)
+            }
+            await db.salary_recommendations.insert_one(salary_doc)
+            results["salary"] = salary_doc
+    except Exception as e:
+        results["salary_error"] = str(e)
+    
+    return results
+
+
 @api_router.post("/ai/score-resume")
 async def score_resume(candidate_id: str, job_id: str, session_token: Optional[str] = Cookie(None), authorization: Optional[str] = Header(None)):
     """Score candidate resume against job description"""
@@ -645,15 +742,27 @@ async def get_dashboard_analytics(session_token: Optional[str] = Cookie(None), a
     total_jobs = await db.job_descriptions.count_documents({"user_id": user["user_id"]})
     total_candidates = await db.candidates.count_documents({"user_id": user["user_id"]})
     total_resumes = await db.resumes.count_documents({"user_id": user["user_id"]})
-    total_shortlisted = await db.candidates.count_documents({"user_id": user["user_id"], "status": "Shortlisted"})
-    total_interviews = await db.interviews.count_documents({"user_id": user["user_id"]})
+    
+    # Count shortlisted (candidates with status "Shortlisted" OR "Selected")
+    total_shortlisted = await db.candidates.count_documents({
+        "user_id": user["user_id"], 
+        "status": {"$in": ["Shortlisted", "Selected"]}
+    })
+    
+    # Count only interviews that were actually sent (status "Scheduled")
+    total_interviews = await db.interviews.count_documents({
+        "user_id": user["user_id"],
+        "status": "Scheduled"
+    })
+    
     invitations_generated = await db.communications.count_documents({"user_id": user["user_id"], "type": "Invitation Generated"})
     invitations_sent = await db.communications.count_documents({"user_id": user["user_id"], "type": "Marked As Sent"})
     
     candidates_by_status = {}
     for status in ["Applied", "AI Reviewed", "Shortlisted", "Interview Scheduled", "Interview Completed", "Selected", "Rejected"]:
         count = await db.candidates.count_documents({"user_id": user["user_id"], "status": status})
-        candidates_by_status[status] = count
+        if count > 0:  # Only include statuses with candidates
+            candidates_by_status[status] = count
     
     all_scores = await db.resume_scores.find({"user_id": user["user_id"]}, {"_id": 0, "overall_score": 1, "candidate_id": 1}).to_list(1000)
     

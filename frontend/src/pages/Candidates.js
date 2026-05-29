@@ -42,6 +42,7 @@ const Candidates = () => {
   const [selectedJob, setSelectedJob] = useState('');
   const [showScoreDialog, setShowScoreDialog] = useState(false);
   const [scoring, setScoring] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -59,6 +60,24 @@ const Candidates = () => {
       console.error('Error fetching data:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleAnalyzeComplete = async () => {
+    if (!selectedJob) {
+      toast.error('Please select a job');
+      return;
+    }
+    setAnalyzing(true);
+    try {
+      await aiAPI.analyzeComplete(selectedCandidate.candidate_id, selectedJob);
+      toast.success('Complete AI analysis finished! Score, questions, and salary generated.');
+      setShowScoreDialog(false);
+      fetchData();
+    } catch (error) {
+      toast.error('Failed to complete analysis');
+    } finally {
+      setAnalyzing(false);
     }
   };
 
@@ -208,7 +227,7 @@ const Candidates = () => {
                       }}
                       data-testid={`score-candidate-${candidate.candidate_id}`}
                     >
-                      {candidate.top_score ? 'Rescore' : 'Score Resume'}
+                      {candidate.top_score ? 'Re-analyze' : 'AI Analysis'}
                     </Button>
                   </div>
                 </div>
@@ -220,11 +239,11 @@ const Candidates = () => {
         <Dialog open={showScoreDialog} onOpenChange={setShowScoreDialog}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Score Resume</DialogTitle>
+              <DialogTitle>AI Analysis</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label>Select Job to Score Against</Label>
+                <Label>Select Job to Analyze Against</Label>
                 <Select value={selectedJob} onValueChange={setSelectedJob}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select a job" />
@@ -238,12 +257,22 @@ const Candidates = () => {
                   </SelectContent>
                 </Select>
               </div>
+              <p className="text-sm text-muted-foreground">
+                This will generate: Resume Score, Interview Questions (with coding challenges), and Salary Insights
+              </p>
               <Button
-                onClick={handleScoreCandidate}
-                disabled={!selectedJob || scoring}
+                onClick={handleAnalyzeComplete}
+                disabled={!selectedJob || analyzing}
                 className="w-full"
               >
-                {scoring ? 'Scoring...' : 'Score Resume'}
+                {analyzing ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                    Analyzing...
+                  </>
+                ) : (
+                  'Start Complete AI Analysis'
+                )}
               </Button>
             </div>
           </DialogContent>

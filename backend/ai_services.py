@@ -86,16 +86,18 @@ Candidate:
 - Experience: {candidate.get('experience')}
 
 Generate exactly:
-- 10 Basic questions
-- 10 Medium questions  
-- 10 Advanced questions
+- 10 Basic questions (general questions about background, motivation, and understanding of role)
+- 10 Medium questions (scenario-based, behavioral, and problem-solving questions)
+- 10 Advanced questions (deep technical questions, system design, and coding challenges)
 
 For each question provide:
 - question: The interview question
 - expected_answer: What a good answer should cover
 - difficulty: basic/medium/advanced
-- category: technical/behavioral/scenario_based/problem_solving
+- category: technical/behavioral/scenario_based/problem_solving/coding
 - evaluation_criteria: How to evaluate the answer
+
+IMPORTANT: Include at least 3-4 coding questions in the advanced section for technical roles.
 
 Return as JSON:
 {{
