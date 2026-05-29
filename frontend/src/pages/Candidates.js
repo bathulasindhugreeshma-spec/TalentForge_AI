@@ -1,0 +1,249 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { MainLayout } from '../components/layout/MainLayout';
+import { candidatesAPI, jobsAPI, aiAPI } from '../lib/api';
+import { Search, Filter, ArrowUpDown } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
+import { Input } from '../components/ui/input';
+import { Badge } from '../components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '../components/ui/dialog';
+import { Label } from '../components/ui/label';
+import { toast } from 'sonner';
+
+const getScoreBadge = (score) => {
+  if (score >= 9) return { label: 'Excellent', color: 'bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-400' };
+  if (score >= 8) return { label: 'Strong', color: 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-400' };
+  if (score >= 6) return { label: 'Moderate', color: 'bg-yellow-100 dark:bg-yellow-950 text-yellow-700 dark:text-yellow-400' };
+  return { label: 'Weak', color: 'bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-400' };
+};
+
+const Candidates = () => {
+  const navigate = useNavigate();
+  const [candidates, setCandidates] = useState([]);
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [selectedCandidate, setSelectedCandidate] = useState(null);
+  const [selectedJob, setSelectedJob] = useState('');
+  const [showScoreDialog, setShowScoreDialog] = useState(false);
+  const [scoring, setScoring] = useState(false);
+
+  useEffect(() => {
+    fetchData();
+  }, [statusFilter]);
+
+  const fetchData = async () => {
+    try {
+      const [candidatesRes, jobsRes] = await Promise.all([
+        candidatesAPI.getAll(statusFilter === 'all' ? null : statusFilter),
+        jobsAPI.getAll()
+      ]);
+      setCandidates(candidatesRes.data);
+      setJobs(jobsRes.data);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleScoreCandidate = async () => {
+    if (!selectedJob) {
+      toast.error('Please select a job');
+      return;
+    }
+    setScoring(true);
+    try {
+      await aiAPI.scoreResume(selectedCandidate.candidate_id, selectedJob);
+      toast.success('Resume scored successfully');
+      setShowScoreDialog(false);
+      fetchData();
+    } catch (error) {
+      toast.error('Failed to score resume');
+    } finally {
+      setScoring(false);
+    }
+  };
+
+  const filteredCandidates = candidates.filter(candidate =>
+    candidate.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    candidate.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    candidate.skills.some(skill => skill.toLowerCase().includes(searchQuery.toLowerCase()))
+  );
+
+  return (
+    <MainLayout>
+      <div className="space-y-6" data-testid="candidates-page">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-heading font-bold tracking-tight">Candidates</h1>
+            <p className="text-muted-foreground mt-1">View and manage candidate applications</p>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex-1 relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search candidates..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+              data-testid="search-candidates"
+            />
+          </div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-full sm:w-[200px]" data-testid="status-filter">
+              <SelectValue placeholder="Filter by status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Statuses</SelectItem>
+              <SelectItem value="Applied">Applied</SelectItem>
+              <SelectItem value="AI Reviewed">AI Reviewed</SelectItem>
+              <SelectItem value="Shortlisted">Shortlisted</SelectItem>
+              <SelectItem value="Interview Scheduled">Interview Scheduled</SelectItem>
+              <SelectItem value="Selected">Selected</SelectItem>
+              <SelectItem value="Rejected">Rejected</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {loading ? (
+          <div className="space-y-4">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="h-32 bg-muted rounded-xl animate-pulse" />
+            ))}
+          </div>
+        ) : filteredCandidates.length === 0 ? (
+          <Card className="p-12 text-center">
+            <p className="text-muted-foreground">No candidates found. Upload resumes to get started!</p>
+          </Card>
+        ) : (
+          <div className="space-y-4">
+            {filteredCandidates.map(candidate => (
+              <Card 
+                key={candidate.candidate_id} 
+                className="p-6 hover:shadow-lg transition-all cursor-pointer"
+                onClick={() => navigate(`/candidates/${candidate.candidate_id}`)}
+                data-testid={`candidate-card-${candidate.candidate_id}`}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1 space-y-3">
+                    <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <span className="text-lg font-semibold text-primary">
+                          {candidate.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                        </span>
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="text-lg font-heading font-semibold">{candidate.name}</h3>
+                        <p className="text-sm text-muted-foreground">{candidate.email}</p>
+                        {candidate.current_company && (
+                          <p className="text-sm text-muted-foreground mt-1">
+                            {candidate.current_designation} at {candidate.current_company}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-wrap gap-2">
+                      {candidate.skills.slice(0, 5).map((skill, i) => (
+                        <Badge key={i} variant="secondary" className="text-xs">
+                          {skill}
+                        </Badge>
+                      ))}
+                      {candidate.skills.length > 5 && (
+                        <Badge variant="outline" className="text-xs">
+                          +{candidate.skills.length - 5} more
+                        </Badge>
+                      )}
+                    </div>
+                    
+                    <div className="flex items-center gap-2 text-sm">
+                      <span className="text-muted-foreground">Experience:</span>
+                      <span className="font-medium">{candidate.experience || 'Not specified'}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-end gap-3">
+                    <Badge className={`${
+                      candidate.status === 'Selected' ? 'bg-green-500' :
+                      candidate.status === 'Interview Scheduled' ? 'bg-blue-500' :
+                      candidate.status === 'Shortlisted' ? 'bg-amber-500' :
+                      candidate.status === 'Rejected' ? 'bg-red-500' :
+                      'bg-gray-500'
+                    } text-white`}>
+                      {candidate.status}
+                    </Badge>
+                    
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedCandidate(candidate);
+                        setShowScoreDialog(true);
+                      }}
+                      data-testid={`score-candidate-${candidate.candidate_id}`}
+                    >
+                      Score Resume
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        <Dialog open={showScoreDialog} onOpenChange={setShowScoreDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Score Resume</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label>Select Job to Score Against</Label>
+                <Select value={selectedJob} onValueChange={setSelectedJob}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a job" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {jobs.map(job => (
+                      <SelectItem key={job.job_id} value={job.job_id}>
+                        {job.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button
+                onClick={handleScoreCandidate}
+                disabled={!selectedJob || scoring}
+                className="w-full"
+              >
+                {scoring ? 'Scoring...' : 'Score Resume'}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </MainLayout>
+  );
+};
+
+export default Candidates;

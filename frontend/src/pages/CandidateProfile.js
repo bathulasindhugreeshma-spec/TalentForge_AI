@@ -1,0 +1,469 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { MainLayout } from '../components/layout/MainLayout';
+import { candidatesAPI, aiAPI, interviewsAPI, jobsAPI, communicationsAPI } from '../lib/api';
+import { ArrowLeft, Sparkles, BriefcaseIcon, Mail, Phone, Building, Award, Code } from 'lucide-react';
+import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { Badge } from '../components/ui/badge';
+import { toast } from 'sonner';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '../components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { Label } from '../components/ui/label';
+
+const CandidateProfile = () => {
+  const { candidateId } = useParams();
+  const navigate = useNavigate();
+  const [candidate, setCandidate] = useState(null);
+  const [jobs, setJobs] = useState([]);
+  const [score, setScore] = useState(null);
+  const [questions, setQuestions] = useState(null);
+  const [salary, setSalary] = useState(null);
+  const [communications, setCommunications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedJob, setSelectedJob] = useState('');
+  const [showInvitationDialog, setShowInvitationDialog] = useState(false);
+  const [invitation, setInvitation] = useState(null);
+  const [generatingInvitation, setGeneratingInvitation] = useState(false);
+
+  useEffect(() => {
+    fetchData();
+  }, [candidateId]);
+
+  const fetchData = async () => {
+    try {
+      const [candidateRes, jobsRes, commsRes] = await Promise.all([
+        candidatesAPI.getOne(candidateId),
+        jobsAPI.getAll(),
+        communicationsAPI.getForCandidate(candidateId)
+      ]);
+      setCandidate(candidateRes.data);
+      setJobs(jobsRes.data);
+      setCommunications(commsRes.data);
+      
+      if (jobsRes.data.length > 0) {
+        const firstJob = jobsRes.data[0].job_id;
+        setSelectedJob(firstJob);
+        loadAIData(firstJob);
+      }
+    } catch (error) {
+      console.error('Error fetching data:', error);
+      toast.error('Failed to load candidate profile');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadAIData = async (jobId) => {
+    try {
+      const [scoreRes, questionsRes, salaryRes] = await Promise.allSettled([
+        aiAPI.getResumeScore(candidateId, jobId),
+        aiAPI.getQuestions(candidateId, jobId),
+        aiAPI.getSalary(candidateId, jobId)
+      ]);
+      
+      if (scoreRes.status === 'fulfilled') setScore(scoreRes.value.data);
+      if (questionsRes.status === 'fulfilled') setQuestions(questionsRes.value.data);
+      if (salaryRes.status === 'fulfilled') setSalary(salaryRes.value.data);
+    } catch (error) {
+      console.log('Some AI data not available yet');
+    }
+  };
+
+  const handleGenerateQuestions = async () => {
+    if (!selectedJob) return;
+    try {
+      const res = await aiAPI.generateQuestions(candidateId, selectedJob);
+      setQuestions(res.data);
+      toast.success('Interview questions generated');
+    } catch (error) {
+      toast.error('Failed to generate questions');
+    }
+  };
+
+  const handleGenerateSalary = async () => {
+    if (!selectedJob) return;
+    try {
+      const res = await aiAPI.generateSalary(candidateId, selectedJob);
+      setSalary(res.data);
+      toast.success('Salary recommendation generated');
+    } catch (error) {
+      toast.error('Failed to generate salary recommendation');
+    }
+  };
+
+  const handleGenerateInvitation = async () => {
+    if (!selectedJob) {
+      toast.error('Please select a job');
+      return;
+    }
+    setGeneratingInvitation(true);
+    try {
+      const res = await interviewsAPI.generateInvitation(candidateId, selectedJob);
+      setInvitation(res.data);
+      setShowInvitationDialog(true);
+      toast.success('Interview invitation generated');
+    } catch (error) {
+      toast.error('Failed to generate invitation');
+    } finally {
+      setGeneratingInvitation(false);
+    }
+  };
+
+  const handleMarkSent = async () => {
+    if (!invitation?.interview_id) return;
+    try {
+      await interviewsAPI.markSent(invitation.interview_id);
+      toast.success('Invitation marked as sent');
+      setShowInvitationDialog(false);
+      fetchData();
+    } catch (error) {
+      toast.error('Failed to mark invitation as sent');
+    }
+  };
+
+  if (loading) {
+    return (
+      <MainLayout>
+        <div className="animate-pulse space-y-6">
+          <div className="h-32 bg-muted rounded-xl" />
+          <div className="h-96 bg-muted rounded-xl" />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (!candidate) {
+    return (
+      <MainLayout>
+        <Card className="p-12 text-center">
+          <p className="text-muted-foreground">Candidate not found</p>
+        </Card>
+      </MainLayout>
+    );
+  }
+
+  return (
+    <MainLayout>
+      <div className="space-y-6" data-testid="candidate-profile-page">
+        <Button variant="ghost" onClick={() => navigate('/candidates')} data-testid="back-to-candidates">
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Candidates
+        </Button>
+
+        <Card className="p-8">
+          <div className="flex items-start justify-between">
+            <div className="flex gap-6">
+              <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <span className="text-3xl font-bold text-primary">
+                  {candidate.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                </span>
+              </div>
+              <div className="space-y-3">
+                <div>
+                  <h1 className="text-3xl font-heading font-bold">{candidate.name}</h1>
+                  {candidate.current_designation && candidate.current_company && (
+                    <p className="text-lg text-muted-foreground mt-1">
+                      {candidate.current_designation} at {candidate.current_company}
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-4 text-sm">
+                  {candidate.email && (
+                    <div className="flex items-center gap-2">
+                      <Mail className="h-4 w-4 text-muted-foreground" />
+                      <span>{candidate.email}</span>
+                    </div>
+                  )}
+                  {candidate.phone && (
+                    <div className="flex items-center gap-2">
+                      <Phone className="h-4 w-4 text-muted-foreground" />
+                      <span>{candidate.phone}</span>
+                    </div>
+                  )}
+                  {candidate.experience && (
+                    <div className="flex items-center gap-2">
+                      <BriefcaseIcon className="h-4 w-4 text-muted-foreground" />
+                      <span>{candidate.experience}</span>
+                    </div>
+                  )}
+                </div>
+                <Badge className={`${
+                  candidate.status === 'Selected' ? 'bg-green-500' :
+                  candidate.status === 'Interview Scheduled' ? 'bg-blue-500' :
+                  candidate.status === 'Shortlisted' ? 'bg-amber-500' :
+                  'bg-gray-500'
+                } text-white`}>
+                  {candidate.status}
+                </Badge>
+              </div>
+            </div>
+            
+            {score && (
+              <div className="text-center p-6 bg-gradient-to-br from-primary/10 to-purple-500/10 rounded-xl border border-primary/20">
+                <div className="text-4xl font-heading font-bold text-primary">{score.overall_score}/10</div>
+                <div className="text-sm text-muted-foreground mt-1">Match Score</div>
+              </div>
+            )}
+          </div>
+        </Card>
+
+        <div className="flex gap-4 mb-4">
+          <div className="flex-1">
+            <Label>Select Job for Analysis</Label>
+            <Select value={selectedJob} onValueChange={(value) => {
+              setSelectedJob(value);
+              loadAIData(value);
+            }}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select a job" />
+              </SelectTrigger>
+              <SelectContent>
+                {jobs.map(job => (
+                  <SelectItem key={job.job_id} value={job.job_id}>
+                    {job.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <Button 
+            onClick={handleGenerateInvitation} 
+            disabled={!selectedJob || generatingInvitation}
+            className="mt-6"
+            data-testid="generate-invitation-button"
+          >
+            {generatingInvitation ? 'Generating...' : 'Generate Interview Invitation'}
+          </Button>
+        </div>
+
+        <Tabs defaultValue="overview" className="w-full">
+          <TabsList className="grid w-full grid-cols-5">
+            <TabsTrigger value="overview" data-testid="tab-overview">Overview</TabsTrigger>
+            <TabsTrigger value="ai-analysis" data-testid="tab-ai-analysis">AI Analysis</TabsTrigger>
+            <TabsTrigger value="questions" data-testid="tab-questions">Interview Questions</TabsTrigger>
+            <TabsTrigger value="salary" data-testid="tab-salary">Salary Insights</TabsTrigger>
+            <TabsTrigger value="communications" data-testid="tab-communications">Communications</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview" className="space-y-6">
+            <Card className="p-6">
+              <h3 className="text-xl font-heading font-semibold mb-4 flex items-center gap-2">
+                <Code className="h-5 w-5" />
+                Skills
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {candidate.skills.map((skill, i) => (
+                  <Badge key={i} variant="secondary">{skill}</Badge>
+                ))}
+              </div>
+            </Card>
+
+            {candidate.education && (
+              <Card className="p-6">
+                <h3 className="text-xl font-heading font-semibold mb-4 flex items-center gap-2">
+                  <Award className="h-5 w-5" />
+                  Education
+                </h3>
+                <p>{candidate.education}</p>
+              </Card>
+            )}
+
+            {candidate.certifications.length > 0 && (
+              <Card className="p-6">
+                <h3 className="text-xl font-heading font-semibold mb-4">Certifications</h3>
+                <ul className="space-y-2">
+                  {candidate.certifications.map((cert, i) => (
+                    <li key={i} className="text-muted-foreground">\u2022 {cert}</li>
+                  ))}
+                </ul>
+              </Card>
+            )}
+          </TabsContent>
+
+          <TabsContent value="ai-analysis" className="space-y-6">
+            {score ? (
+              <>
+                <Card className="p-6">
+                  <h3 className="text-xl font-heading font-semibold mb-4">Match Breakdown</h3>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span>Skills Match</span>
+                      <span className="font-bold">{score.skills_score}/10</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span>Experience Match</span>
+                      <span className="font-bold">{score.experience_score}/10</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span>Education Match</span>
+                      <span className="font-bold">{score.education_score}/10</span>
+                    </div>
+                  </div>
+                </Card>
+
+                <Card className="p-6 border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-950/20">
+                  <h3 className="text-xl font-heading font-semibold mb-4 text-green-700 dark:text-green-400">Strengths</h3>
+                  <ul className="space-y-2">
+                    {score.strengths.map((strength, i) => (
+                      <li key={i} className="text-sm">\u2713 {strength}</li>
+                    ))}
+                  </ul>
+                </Card>
+
+                <Card className="p-6 border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20">
+                  <h3 className="text-xl font-heading font-semibold mb-4 text-amber-700 dark:text-amber-400">Weaknesses</h3>
+                  <ul className="space-y-2">
+                    {score.weaknesses.map((weakness, i) => (
+                      <li key={i} className="text-sm">\u2022 {weakness}</li>
+                    ))}
+                  </ul>
+                </Card>
+              </>
+            ) : (
+              <Card className="p-12 text-center">
+                <p className="text-muted-foreground mb-4">No AI analysis available yet</p>
+                <p className="text-sm text-muted-foreground">Score this candidate from the Candidates page</p>
+              </Card>
+            )}
+          </TabsContent>
+
+          <TabsContent value="questions" className="space-y-6">
+            {questions ? (
+              <>
+                <Card className="p-6">
+                  <h3 className="text-xl font-heading font-semibold mb-4">Basic Questions</h3>
+                  <div className="space-y-4">
+                    {questions.basic_questions.map((q, i) => (
+                      <div key={i} className="p-4 border border-border rounded-lg">
+                        <p className="font-medium mb-2">{i + 1}. {q.question}</p>
+                        <p className="text-sm text-muted-foreground">Expected: {q.expected_answer}</p>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+                <Card className="p-6">
+                  <h3 className="text-xl font-heading font-semibold mb-4">Medium Questions</h3>
+                  <div className="space-y-4">
+                    {questions.medium_questions.slice(0, 5).map((q, i) => (
+                      <div key={i} className="p-4 border border-border rounded-lg">
+                        <p className="font-medium mb-2">{i + 1}. {q.question}</p>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              </>
+            ) : (
+              <Card className="p-12 text-center">
+                <p className="text-muted-foreground mb-4">No interview questions generated yet</p>
+                <Button onClick={handleGenerateQuestions} disabled={!selectedJob}>
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  Generate Questions
+                </Button>
+              </Card>
+            )}
+          </TabsContent>
+
+          <TabsContent value="salary" className="space-y-6">
+            {salary ? (
+              <>
+                <Card className="p-6">
+                  <h3 className="text-xl font-heading font-semibold mb-4">Salary Recommendation</h3>
+                  <div className="space-y-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Market Range</p>
+                      <p className="text-2xl font-bold">
+                        ${salary.market_salary_range.min.toLocaleString()} - ${salary.market_salary_range.max.toLocaleString()}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Recommended Offer</p>
+                      <p className="text-3xl font-bold text-primary">${salary.suggested_offer.toLocaleString()}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-2">Reasoning</p>
+                      <p className="text-sm">{salary.reasoning}</p>
+                    </div>
+                  </div>
+                </Card>
+              </>
+            ) : (
+              <Card className="p-12 text-center">
+                <p className="text-muted-foreground mb-4">No salary recommendation generated yet</p>
+                <Button onClick={handleGenerateSalary} disabled={!selectedJob}>
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  Generate Salary Recommendation
+                </Button>
+              </Card>
+            )}
+          </TabsContent>
+
+          <TabsContent value="communications" className="space-y-4">
+            {communications.length > 0 ? (
+              communications.map((comm) => (
+                <Card key={comm.comm_id} className="p-6">
+                  <div className="flex items-start justify-between">
+                    <div className="space-y-2">
+                      <Badge>{comm.type}</Badge>
+                      <p className="text-sm text-muted-foreground">
+                        {new Date(comm.created_at).toLocaleDateString()} at {new Date(comm.created_at).toLocaleTimeString()}
+                      </p>
+                      {comm.content.subject && (
+                        <p className="font-medium">{comm.content.subject}</p>
+                      )}
+                    </div>
+                    <Badge variant={comm.status === 'Sent' ? 'default' : 'secondary'}>
+                      {comm.status}
+                    </Badge>
+                  </div>
+                </Card>
+              ))
+            ) : (
+              <Card className="p-12 text-center">
+                <p className="text-muted-foreground">No communications yet</p>
+              </Card>
+            )}
+          </TabsContent>
+        </Tabs>
+
+        <Dialog open={showInvitationDialog} onOpenChange={setShowInvitationDialog}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Interview Invitation Preview</DialogTitle>
+            </DialogHeader>
+            {invitation && (
+              <div className="space-y-4">
+                <div>
+                  <Label>Subject</Label>
+                  <p className="font-medium">{invitation.invitation_content.subject}</p>
+                </div>
+                <div>
+                  <Label>Email Body</Label>
+                  <div className="p-4 bg-muted rounded-lg whitespace-pre-wrap text-sm">
+                    {invitation.invitation_content.body}
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button onClick={handleMarkSent} className="flex-1">
+                    Mark as Sent
+                  </Button>
+                  <Button variant="outline" onClick={() => setShowInvitationDialog(false)}>
+                    Close
+                  </Button>
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+      </div>
+    </MainLayout>
+  );
+};
+
+export default CandidateProfile;
