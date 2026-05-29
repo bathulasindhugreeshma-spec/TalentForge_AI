@@ -43,18 +43,18 @@ async def root():
 
 
 @api_router.post("/auth/session")
-async def create_session(session_id: str = Header(..., alias="X-Session-ID")):
+async def create_session(response: Response, session_id: str = Header(..., alias="X-Session-ID")):
     """Exchange session_id for user data and create session"""
     try:
-        response = requests.get(
+        auth_response = requests.get(
             "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
             headers={"X-Session-ID": session_id}
         )
         
-        if response.status_code != 200:
+        if auth_response.status_code != 200:
             raise HTTPException(status_code=401, detail="Invalid session_id")
         
-        user_data = response.json()
+        user_data = auth_response.json()
         
         user_id = f"user_{uuid.uuid4().hex[:12]}"
         existing_user = await db.users.find_one({"email": user_data["email"]}, {"_id": 0})
@@ -89,11 +89,24 @@ async def create_session(session_id: str = Header(..., alias="X-Session-ID")):
         
         user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
         
+        # Set the session cookie
+        response.set_cookie(
+            key="session_token",
+            value=session_token,
+            max_age=7*24*60*60,  # 7 days
+            httponly=True,
+            secure=True,
+            samesite="none",
+            path="/"
+        )
+        
         return {
             "session_token": session_token,
             "user": user
         }
     
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
