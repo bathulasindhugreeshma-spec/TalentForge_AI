@@ -71,27 +71,27 @@ const Communications = () => {
             {communications.map(comm => {
               const candidate = candidates[comm.candidate_id];
               return (
-                <Card key={comm.comm_id} className="p-6 hover:shadow-lg transition-shadow">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1 space-y-3">
+                <Card key={comm.comm_id} className="p-4 sm:p-6 hover:shadow-lg transition-shadow">
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                    <div className="flex-1 space-y-3 min-w-0">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                          <User className="h-5 w-5 text-primary" />
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                          <User className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
                         </div>
-                        <div>
-                          <h3 className="font-heading font-semibold">{candidate?.name || 'Unknown'}</h3>
-                          <p className="text-sm text-muted-foreground">{candidate?.email || ''}</p>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-heading font-semibold text-sm sm:text-base truncate">{candidate?.name || 'Unknown'}</h3>
+                          <p className="text-xs sm:text-sm text-muted-foreground truncate">{candidate?.email || ''}</p>
                         </div>
                       </div>
                       
-                      <div className="pl-13">
-                        <Badge variant="outline" className="mb-2">{comm.type}</Badge>
+                      <div className="pl-11 sm:pl-13 space-y-2">
+                        <Badge variant="outline" className="text-xs">{comm.type}</Badge>
                         {comm.content.subject && (
-                          <p className="font-medium text-sm mb-1">{comm.content.subject}</p>
+                          <p className="font-medium text-xs sm:text-sm truncate">{comm.content.subject}</p>
                         )}
-                        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                           <div className="flex items-center gap-1">
-                            <Clock className="h-3 w-3" />
+                            <Clock className="h-3 w-3 flex-shrink-0" />
                             <span>{new Date(comm.created_at).toLocaleDateString()}</span>
                             <span>{new Date(comm.created_at).toLocaleTimeString()}</span>
                           </div>
@@ -99,13 +99,14 @@ const Communications = () => {
                       </div>
                     </div>
 
-                    <div className="flex flex-col items-end gap-2">
-                      <Badge variant={comm.status === 'Sent' ? 'default' : 'secondary'}>
+                    <div className="flex sm:flex-col items-center sm:items-end gap-2 sm:gap-3">
+                      <Badge variant={comm.status === 'Sent' ? 'default' : 'secondary'} className="text-xs whitespace-nowrap">
                         {comm.status}
                       </Badge>
                       <Button 
                         size="sm" 
                         variant="ghost"
+                        className="text-xs sm:text-sm whitespace-nowrap"
                         onClick={() => navigate(`/candidates/${comm.candidate_id}`)}
                       >
                         View Candidate

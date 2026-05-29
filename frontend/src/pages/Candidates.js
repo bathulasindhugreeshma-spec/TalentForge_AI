@@ -178,30 +178,30 @@ const Candidates = () => {
             {filteredCandidates.map(candidate => (
               <Card 
                 key={candidate.candidate_id} 
-                className="p-6 hover:shadow-lg transition-all cursor-pointer"
+                className="p-4 sm:p-6 hover:shadow-lg transition-all cursor-pointer"
                 onClick={() => navigate(`/candidates/${candidate.candidate_id}`)}
                 data-testid={`candidate-card-${candidate.candidate_id}`}
               >
-                <div className="flex items-start justify-between">
-                  <div className="flex-1 space-y-3">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                        <span className="text-lg font-semibold text-primary">
+                <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                  <div className="flex-1 space-y-3 min-w-0">
+                    <div className="flex items-start gap-3 sm:gap-4">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <span className="text-sm sm:text-lg font-semibold text-primary">
                           {candidate.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
                         </span>
                       </div>
-                      <div className="flex-1">
-                        <h3 className="text-lg font-heading font-semibold">{candidate.name}</h3>
-                        <p className="text-sm text-muted-foreground">{candidate.email}</p>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-base sm:text-lg font-heading font-semibold truncate">{candidate.name}</h3>
+                        <p className="text-xs sm:text-sm text-muted-foreground truncate">{candidate.email}</p>
                         {candidate.current_company && (
-                          <p className="text-sm text-muted-foreground mt-1">
+                          <p className="text-xs sm:text-sm text-muted-foreground mt-1 truncate">
                             {candidate.current_designation} at {candidate.current_company}
                           </p>
                         )}
                       </div>
                     </div>
                     
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
                       {candidate.skills.slice(0, 5).map((skill, i) => (
                         <Badge key={i} variant="secondary" className="text-xs">
                           {skill}
@@ -214,16 +214,16 @@ const Candidates = () => {
                       )}
                     </div>
                     
-                    <div className="flex items-center gap-2 text-sm">
+                    <div className="flex items-center gap-2 text-xs sm:text-sm">
                       <span className="text-muted-foreground">Experience:</span>
                       <span className="font-medium">{candidate.experience || 'Not specified'}</span>
                     </div>
                   </div>
 
-                  <div className="flex flex-col items-end gap-3">
+                  <div className="flex lg:flex-col items-center lg:items-end gap-3 flex-wrap">
                     {candidate.top_score && (
-                      <div className="text-center px-3 py-1 bg-gradient-to-br from-primary/10 to-purple-500/10 rounded-lg border border-primary/20">
-                        <div className="text-lg font-heading font-bold text-primary">{candidate.top_score}/10</div>
+                      <div className="text-center px-2.5 py-1.5 sm:px-3 sm:py-2 bg-gradient-to-br from-primary/10 to-purple-500/10 rounded-lg border border-primary/20">
+                        <div className="text-base sm:text-lg font-heading font-bold text-primary">{candidate.top_score}/10</div>
                         <div className="text-xs text-muted-foreground">Score</div>
                       </div>
                     )}
@@ -234,14 +234,15 @@ const Candidates = () => {
                       candidate.status === 'AI Reviewed' ? 'bg-purple-500' :
                       candidate.status === 'Rejected' ? 'bg-red-500' :
                       'bg-gray-500'
-                    } text-white`}>
+                    } text-white text-xs sm:text-sm whitespace-nowrap`}>
                       {candidate.status}
                     </Badge>
                     
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2 w-full lg:w-auto">
                       <Button
                         size="sm"
                         variant="outline"
+                        className="flex-1 lg:flex-none text-xs sm:text-sm"
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedCandidate(candidate);
@@ -256,6 +257,7 @@ const Candidates = () => {
                         <Button
                           size="sm"
                           variant="destructive"
+                          className="flex-1 lg:flex-none text-xs sm:text-sm"
                           onClick={(e) => handleRejectClick(candidate, e)}
                           data-testid={`reject-candidate-${candidate.candidate_id}`}
                         >

@@ -163,39 +163,39 @@ const CandidateProfile = () => {
           Back to Candidates
         </Button>
 
-        <Card className="p-8">
-          <div className="flex items-start justify-between">
-            <div className="flex gap-6">
-              <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                <span className="text-3xl font-bold text-primary">
+        <Card className="p-4 sm:p-6 md:p-8">
+          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 flex-1 min-w-0">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mx-auto sm:mx-0">
+                <span className="text-2xl sm:text-3xl font-bold text-primary">
                   {candidate.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
                 </span>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-3 flex-1 min-w-0 text-center sm:text-left">
                 <div>
-                  <h1 className="text-3xl font-heading font-bold">{candidate.name}</h1>
+                  <h1 className="text-2xl sm:text-3xl font-heading font-bold truncate">{candidate.name}</h1>
                   {candidate.current_designation && candidate.current_company && (
-                    <p className="text-lg text-muted-foreground mt-1">
+                    <p className="text-base sm:text-lg text-muted-foreground mt-1 truncate">
                       {candidate.current_designation} at {candidate.current_company}
                     </p>
                   )}
                 </div>
-                <div className="flex flex-wrap gap-4 text-sm">
+                <div className="flex flex-wrap gap-3 sm:gap-4 text-xs sm:text-sm justify-center sm:justify-start">
                   {candidate.email && (
                     <div className="flex items-center gap-2">
-                      <Mail className="h-4 w-4 text-muted-foreground" />
-                      <span>{candidate.email}</span>
+                      <Mail className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                      <span className="truncate">{candidate.email}</span>
                     </div>
                   )}
                   {candidate.phone && (
                     <div className="flex items-center gap-2">
-                      <Phone className="h-4 w-4 text-muted-foreground" />
+                      <Phone className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                       <span>{candidate.phone}</span>
                     </div>
                   )}
                   {candidate.experience && (
                     <div className="flex items-center gap-2">
-                      <BriefcaseIcon className="h-4 w-4 text-muted-foreground" />
+                      <BriefcaseIcon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                       <span>{candidate.experience}</span>
                     </div>
                   )}
@@ -205,22 +205,22 @@ const CandidateProfile = () => {
                   candidate.status === 'Interview Scheduled' ? 'bg-blue-500' :
                   candidate.status === 'Shortlisted' ? 'bg-amber-500' :
                   'bg-gray-500'
-                } text-white`}>
+                } text-white inline-flex`}>
                   {candidate.status}
                 </Badge>
               </div>
             </div>
             
             {score && (
-              <div className="text-center p-6 bg-gradient-to-br from-primary/10 to-purple-500/10 rounded-xl border border-primary/20">
-                <div className="text-4xl font-heading font-bold text-primary">{score.overall_score}/10</div>
-                <div className="text-sm text-muted-foreground mt-1">Match Score</div>
+              <div className="text-center p-4 sm:p-6 bg-gradient-to-br from-primary/10 to-purple-500/10 rounded-xl border border-primary/20 flex-shrink-0">
+                <div className="text-3xl sm:text-4xl font-heading font-bold text-primary">{score.overall_score}/10</div>
+                <div className="text-xs sm:text-sm text-muted-foreground mt-1">Match Score</div>
               </div>
             )}
           </div>
         </Card>
 
-        <div className="flex gap-4 mb-4">
+        <div className="flex flex-col sm:flex-row gap-4 mb-4">
           <div className="flex-1">
             <Label>Select Job for Analysis</Label>
             <Select value={selectedJob} onValueChange={(value) => {
@@ -242,7 +242,7 @@ const CandidateProfile = () => {
           <Button 
             onClick={handleGenerateInvitation} 
             disabled={!selectedJob || generatingInvitation}
-            className="mt-6"
+            className="mt-0 sm:mt-6 w-full sm:w-auto whitespace-nowrap"
             data-testid="generate-invitation-button"
           >
             {generatingInvitation ? 'Generating...' : 'Generate Interview Invitation'}
