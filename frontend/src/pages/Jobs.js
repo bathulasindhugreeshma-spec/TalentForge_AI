@@ -94,7 +94,7 @@ const Jobs = () => {
                 Create Job
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Create Job Description</DialogTitle>
               </DialogHeader>
@@ -114,6 +114,26 @@ const Jobs = () => {
                 <div>
                   <Label>Preferred Skills (comma-separated)</Label>
                   <Input value={formData.preferred_skills} onChange={(e) => setFormData({...formData, preferred_skills: e.target.value})} placeholder="AWS, Docker" />
+                </div>
+                <div>
+                  <Label>Responsibilities (one per line)</Label>
+                  <textarea 
+                    className="w-full min-h-[80px] px-3 py-2 rounded-md border border-input bg-background text-sm"
+                    value={formData.responsibilities} 
+                    onChange={(e) => setFormData({...formData, responsibilities: e.target.value})} 
+                    placeholder="Design and develop features&#10;Conduct code reviews&#10;Mentor junior developers"
+                    required 
+                  />
+                </div>
+                <div>
+                  <Label>Qualifications (one per line)</Label>
+                  <textarea 
+                    className="w-full min-h-[80px] px-3 py-2 rounded-md border border-input bg-background text-sm"
+                    value={formData.qualifications} 
+                    onChange={(e) => setFormData({...formData, qualifications: e.target.value})} 
+                    placeholder="Bachelor's degree in Computer Science&#10;5+ years of experience&#10;Strong problem-solving skills"
+                    required 
+                  />
                 </div>
                 <div>
                   <Label>Location</Label>
