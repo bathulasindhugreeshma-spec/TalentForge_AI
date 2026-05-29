@@ -149,15 +149,6 @@ Provide JSON response:
 }}
 
 Only return valid JSON, no markdown."""
-{{
-  "market_salary_range": {{"min": 80000, "max": 120000}},
-  "recommended_salary_range": {{"min": 90000, "max": 110000}},
-  "suggested_offer": 100000,
-  "confidence_level": "High/Medium/Low",
-  "reasoning": "Detailed explanation of the recommendation"
-}}
-
-Only return valid JSON, no markdown."""
         
         response = await self.generate_response(system_message, user_message, f"salary_{candidate.get('candidate_id')}")
         

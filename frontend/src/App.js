@@ -19,6 +19,8 @@ import './App.css';
 function AppRouter() {
   const location = useLocation();
   
+  // Check if we're returning from OAuth with session_id in the hash
+  // This works for any path with session_id in hash
   if (location.hash?.includes('session_id=')) {
     return <AuthCallback />;
   }
@@ -26,7 +28,7 @@ function AppRouter() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/" element={<Navigate to="/login" replace />} />
       
       <Route path="/dashboard" element={
         <ProtectedRoute>
