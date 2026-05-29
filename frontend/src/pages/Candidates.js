@@ -129,15 +129,15 @@ const Candidates = () => {
 
   return (
     <MainLayout>
-      <div className="space-y-6" data-testid="candidates-page">
-        <div className="flex items-center justify-between">
+      <div className="space-y-4 sm:space-y-6" data-testid="candidates-page">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-3xl sm:text-4xl font-heading font-bold tracking-tight">Candidates</h1>
-            <p className="text-muted-foreground mt-1">View and manage candidate applications</p>
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold tracking-tight">Candidates</h1>
+            <p className="text-sm sm:text-base text-muted-foreground mt-1">View and manage candidate applications</p>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-col gap-3 sm:gap-4">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input

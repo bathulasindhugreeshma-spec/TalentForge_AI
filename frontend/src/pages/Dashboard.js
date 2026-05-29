@@ -73,15 +73,15 @@ const Dashboard = () => {
     <MainLayout>
       <div className="space-y-8" data-testid="dashboard-page">
         <div className="space-y-2">
-          <h1 className="text-3xl sm:text-4xl font-heading font-bold tracking-tight">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-bold tracking-tight">
             Welcome back, {user?.name?.split(' ')[0]}
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-sm sm:text-base text-muted-foreground">
             Here's what's happening with your recruitment pipeline today.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           <KPICard
             title="Job Openings"
             value={analytics?.total_jobs || 0}
@@ -112,7 +112,7 @@ const Dashboard = () => {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           <Card className="p-6">
             <h3 className="text-xl font-heading font-semibold mb-4">Hiring Pipeline</h3>
             <div className="space-y-3">
