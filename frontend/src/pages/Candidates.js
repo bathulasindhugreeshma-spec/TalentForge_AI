@@ -63,6 +63,18 @@ const Candidates = () => {
     }
   };
 
+  const handleRejectCandidate = async (candidateId, e) => {
+    e.stopPropagation();
+    if (!window.confirm('Are you sure you want to reject this candidate?')) return;
+    try {
+      await candidatesAPI.updateStatus(candidateId, 'Rejected');
+      toast.success('Candidate rejected');
+      fetchData();
+    } catch (error) {
+      toast.error('Failed to reject candidate');
+    }
+  };
+
   const handleAnalyzeComplete = async () => {
     if (!selectedJob) {
       toast.error('Please select a job');
@@ -134,7 +146,6 @@ const Candidates = () => {
               <SelectItem value="all">All Statuses</SelectItem>
               <SelectItem value="Applied">Applied</SelectItem>
               <SelectItem value="AI Reviewed">AI Reviewed</SelectItem>
-              <SelectItem value="Shortlisted">Shortlisted</SelectItem>
               <SelectItem value="Interview Scheduled">Interview Scheduled</SelectItem>
               <SelectItem value="Selected">Selected</SelectItem>
               <SelectItem value="Rejected">Rejected</SelectItem>
@@ -210,25 +221,38 @@ const Candidates = () => {
                     <Badge className={`${
                       candidate.status === 'Selected' ? 'bg-green-500' :
                       candidate.status === 'Interview Scheduled' ? 'bg-blue-500' :
-                      candidate.status === 'Shortlisted' ? 'bg-amber-500' :
+                      candidate.status === 'AI Reviewed' ? 'bg-purple-500' :
                       candidate.status === 'Rejected' ? 'bg-red-500' :
                       'bg-gray-500'
                     } text-white`}>
                       {candidate.status}
                     </Badge>
                     
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedCandidate(candidate);
-                        setShowScoreDialog(true);
-                      }}
-                      data-testid={`score-candidate-${candidate.candidate_id}`}
-                    >
-                      {candidate.top_score ? 'Re-analyze' : 'AI Analysis'}
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedCandidate(candidate);
+                          setShowScoreDialog(true);
+                        }}
+                        data-testid={`score-candidate-${candidate.candidate_id}`}
+                      >
+                        {candidate.top_score ? 'Re-analyze' : 'AI Analysis'}
+                      </Button>
+                      
+                      {candidate.status !== 'Rejected' && candidate.status !== 'Selected' && (
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={(e) => handleRejectCandidate(candidate.candidate_id, e)}
+                          data-testid={`reject-candidate-${candidate.candidate_id}`}
+                        >
+                          Reject
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
               </Card>

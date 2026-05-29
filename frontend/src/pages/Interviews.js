@@ -70,12 +70,12 @@ const Interviews = () => {
 
   const filteredInterviews = interviews.filter(interview => {
     const candidate = candidates[interview.candidate_id];
-    // Don't show selected or rejected candidates
-    if (candidate?.status === 'Selected' || candidate?.status === 'Rejected') {
-      return false;
-    }
+    
     if (statusFilter === 'all') return true;
-    if (statusFilter === 'scheduled') return interview.status === 'Scheduled';
+    if (statusFilter === 'scheduled') return interview.status === 'Scheduled' && candidate?.status === 'Interview Scheduled';
+    if (statusFilter === 'selected') return candidate?.status === 'Selected';
+    if (statusFilter === 'rejected') return candidate?.status === 'Rejected';
+    
     return true;
   });
 
@@ -94,6 +94,8 @@ const Interviews = () => {
             <SelectContent>
               <SelectItem value="all">All Interviews</SelectItem>
               <SelectItem value="scheduled">Scheduled</SelectItem>
+              <SelectItem value="selected">Selected</SelectItem>
+              <SelectItem value="rejected">Rejected</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -171,6 +173,7 @@ const Interviews = () => {
                               size="sm"
                               className="bg-green-600 hover:bg-green-700"
                               onClick={() => handleSelect(interview.candidate_id)}
+                              data-testid={`select-candidate-${interview.candidate_id}`}
                             >
                               <UserCheck className="h-4 w-4 mr-1" />
                               Select
@@ -179,6 +182,7 @@ const Interviews = () => {
                               size="sm"
                               variant="destructive"
                               onClick={() => handleReject(interview.candidate_id)}
+                              data-testid={`reject-candidate-${interview.candidate_id}`}
                             >
                               <UserX className="h-4 w-4 mr-1" />
                               Reject
