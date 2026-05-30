@@ -353,6 +353,46 @@ async def update_candidate_status(candidate_id: str, status: str, session_token:
     return {"message": "Status updated successfully"}
 
 
+@api_router.delete("/candidates/{candidate_id}")
+async def delete_candidate(candidate_id: str, session_token: Optional[str] = Cookie(None), authorization: Optional[str] = Header(None)):
+    """Delete a candidate and all associated data (resumes, scores, questions, salaries, interviews, communications)"""
+    user = await get_current_user(db, session_token, authorization)
+    
+    candidate = await db.candidates.find_one(
+        {"candidate_id": candidate_id, "user_id": user["user_id"]},
+        {"_id": 0}
+    )
+    
+    if not candidate:
+        raise HTTPException(status_code=404, detail="Candidate not found")
+    
+    # Remove uploaded resume files from disk
+    resumes = await db.resumes.find(
+        {"candidate_id": candidate_id, "user_id": user["user_id"]},
+        {"_id": 0, "file_path": 1}
+    ).to_list(1000)
+    
+    for resume in resumes:
+        file_path = resume.get("file_path")
+        if file_path and os.path.exists(file_path):
+            try:
+                os.remove(file_path)
+            except OSError as e:
+                logger.warning(f"Could not delete file {file_path}: {e}")
+    
+    # Delete from all related collections scoped to this user
+    scope = {"candidate_id": candidate_id, "user_id": user["user_id"]}
+    await db.resumes.delete_many(scope)
+    await db.resume_scores.delete_many(scope)
+    await db.interview_questions.delete_many(scope)
+    await db.salary_recommendations.delete_many(scope)
+    await db.interviews.delete_many(scope)
+    await db.communications.delete_many(scope)
+    await db.candidates.delete_one({"candidate_id": candidate_id, "user_id": user["user_id"]})
+    
+    return {"message": "Candidate and all associated data deleted successfully"}
+
+
 @api_router.post("/ai/analyze-candidate")
 async def analyze_candidate_complete(candidate_id: str, job_id: str, session_token: Optional[str] = Cookie(None), authorization: Optional[str] = Header(None)):
     """Generate all AI insights for a candidate against a job"""

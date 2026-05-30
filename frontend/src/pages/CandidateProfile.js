@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { MainLayout } from '../components/layout/MainLayout';
 import { candidatesAPI, aiAPI, interviewsAPI, jobsAPI, communicationsAPI } from '../lib/api';
-import { ArrowLeft, Sparkles, BriefcaseIcon, Mail, Phone, Building, Award, Code } from 'lucide-react';
+import { ArrowLeft, Sparkles, BriefcaseIcon, Mail, Phone, Building, Award, Code, Trash2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
@@ -33,6 +33,8 @@ const CandidateProfile = () => {
   const [invitation, setInvitation] = useState(null);
   const [generatingInvitation, setGeneratingInvitation] = useState(false);
   const [editableInvitation, setEditableInvitation] = useState({ subject: '', body: '' });
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -134,6 +136,19 @@ const CandidateProfile = () => {
     }
   };
 
+  const handleDeleteCandidate = async () => {
+    setDeleting(true);
+    try {
+      await candidatesAPI.delete(candidateId);
+      toast.success(`${candidate.name} and all associated data deleted`);
+      setShowDeleteDialog(false);
+      navigate('/candidates');
+    } catch (error) {
+      toast.error('Failed to delete candidate');
+      setDeleting(false);
+    }
+  };
+
   if (loading) {
     return (
       <MainLayout>
@@ -158,10 +173,21 @@ const CandidateProfile = () => {
   return (
     <MainLayout>
       <div className="space-y-6" data-testid="candidate-profile-page">
-        <Button variant="ghost" onClick={() => navigate('/candidates')} data-testid="back-to-candidates">
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Candidates
-        </Button>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <Button variant="ghost" onClick={() => navigate('/candidates')} data-testid="back-to-candidates" className="self-start">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Candidates
+          </Button>
+          <Button
+            variant="outline"
+            className="self-start sm:self-auto border-red-300 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950"
+            onClick={() => setShowDeleteDialog(true)}
+            data-testid="delete-candidate-profile-btn"
+          >
+            <Trash2 className="h-4 w-4 mr-2" />
+            Delete Candidate
+          </Button>
+        </div>
 
         <Card className="p-4 sm:p-6 md:p-8">
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
@@ -497,6 +523,51 @@ const CandidateProfile = () => {
                 </div>
               </div>
             )}
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+          <DialogContent data-testid="delete-candidate-profile-dialog">
+            <DialogHeader>
+              <DialogTitle className="text-red-600 dark:text-red-400">Delete Candidate Permanently</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Are you sure you want to permanently delete <strong>{candidate.name}</strong>?
+              </p>
+              <div className="rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-3 text-xs sm:text-sm text-red-700 dark:text-red-300">
+                <p className="font-medium mb-1">This will permanently remove:</p>
+                <ul className="list-disc pl-5 space-y-0.5">
+                  <li>Profile, resume files, and parsed data</li>
+                  <li>All AI scores, interview questions, and salary insights</li>
+                  <li>All scheduled interviews and communication history</li>
+                </ul>
+                <p className="mt-2 font-medium">Analytics and dashboard counts will update automatically. This action cannot be undone.</p>
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button variant="outline" onClick={() => setShowDeleteDialog(false)} disabled={deleting} data-testid="cancel-delete-profile">
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={handleDeleteCandidate}
+                  disabled={deleting}
+                  data-testid="confirm-delete-profile"
+                >
+                  {deleting ? (
+                    <>
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
+                      Deleting...
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Delete Permanently
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
       </div>

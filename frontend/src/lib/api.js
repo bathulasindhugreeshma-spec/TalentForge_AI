@@ -33,6 +33,7 @@ export const candidatesAPI = {
   getOne: (candidateId) => api.get(`/candidates/${candidateId}`),
   updateStatus: (candidateId, status) => 
     api.put(`/candidates/${candidateId}/status`, null, { params: { status } }),
+  delete: (candidateId) => api.delete(`/candidates/${candidateId}`),
 };
 
 export const resumesAPI = {
